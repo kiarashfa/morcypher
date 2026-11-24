@@ -1,0 +1,14 @@
+{
+  "name": "morcypher",
+  "private": true,
+  "description": "A virtual telegraph key for sending, decoding, and learning Morse code.",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "brand": "node scripts/brand/brand.ts"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.64.1"
+  }
+}
