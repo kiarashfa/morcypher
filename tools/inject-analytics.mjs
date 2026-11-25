@@ -14,7 +14,7 @@ const BASE = '/morcypher/';
 const TAG = `<script async src="${BASE}analytics.js"></script>`;
 
 const DIR = new URL('../public/', import.meta.url);
-const pages = readdirSync(DIR).filter(f => f.endsWith('.html'));
+const pages = readdirSync(DIR).filter((f) => f.endsWith('.html'));
 let added = 0;
 
 for (const file of pages) {

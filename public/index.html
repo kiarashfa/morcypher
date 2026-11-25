@@ -1,540 +1,868 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8" />
-<title>MorCypher — Morse Code Device</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="description" content="A virtual Morse code device — tap, type, or click to send Morse. Share-able links, audio, and a live tree decoder." />
+  <head>
+    <meta charset="utf-8" />
+    <title>MorCypher — Morse Code Device</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="A virtual Morse code device — tap, type, or click to send Morse. Share-able links, audio, and a live tree decoder."
+    />
 
-<!-- theme-color is kept in sync with the resolved theme by the pre-paint script
+    <!-- theme-color is kept in sync with the resolved theme by the pre-paint script
      below and by Prefs.apply() in script.js. Colors are the --bg-0 tokens. -->
-<meta name="theme-color" content="#0a0c10" />
-<script>
-  /* Pre-paint theme init: applies the saved theme before first paint so a
+    <meta name="theme-color" content="#0a0c10" />
+    <script>
+      /* Pre-paint theme init: applies the saved theme before first paint so a
      light-mode visitor never sees a flash of the dark palette. Mirrors the
      defaults in Prefs (script.js). */
-  (function () {
-    var theme = "dark";
-    try {
-      var saved = JSON.parse(localStorage.getItem("morse.prefs.v1") || "{}");
-      if (saved.theme === "light" || saved.theme === "dark") theme = saved.theme;
-    } catch (e) {}
-    document.documentElement.dataset.theme = theme;
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", theme === "light" ? "#ebe6da" : "#0a0c10");
-  })();
-</script>
+      (function () {
+        var theme = 'dark';
+        try {
+          var saved = JSON.parse(localStorage.getItem('morse.prefs.v1') || '{}');
+          if (saved.theme === 'light' || saved.theme === 'dark') theme = saved.theme;
+        } catch (e) {}
+        document.documentElement.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'light' ? '#ebe6da' : '#0a0c10');
+      })();
+    </script>
 
-<link rel="canonical" href="https://kiarashfa.github.io/morcypher/" />
+    <link rel="canonical" href="https://kiarashfa.github.io/morcypher/" />
 
-<!-- Open Graph / Twitter -->
-<meta property="og:type" content="website" />
-<meta property="og:url" content="https://kiarashfa.github.io/morcypher/" />
-<meta property="og:site_name" content="MorCypher" />
-<meta property="og:title" content="MorCypher — Morse Code Device" />
-<meta property="og:description" content="A virtual Morse code device — tap, type, or click to send Morse. Share-able links, audio, and a live tree decoder." />
-<meta property="og:image" content="https://kiarashfa.github.io/morcypher/og-image.jpg" />
-<meta property="og:image:type" content="image/jpeg" />
-<meta property="og:image:width" content="1280" />
-<meta property="og:image:height" content="640" />
-<meta property="og:image:alt" content="MorCypher — a virtual Morse code device." />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="MorCypher — Morse Code Device" />
-<meta name="twitter:description" content="A virtual Morse code device — tap, type, or click to send Morse. Share-able links, audio, and a live tree decoder." />
-<meta name="twitter:image" content="https://kiarashfa.github.io/morcypher/og-image.jpg" />
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://kiarashfa.github.io/morcypher/" />
+    <meta property="og:site_name" content="MorCypher" />
+    <meta property="og:title" content="MorCypher — Morse Code Device" />
+    <meta
+      property="og:description"
+      content="A virtual Morse code device — tap, type, or click to send Morse. Share-able links, audio, and a live tree decoder."
+    />
+    <meta property="og:image" content="https://kiarashfa.github.io/morcypher/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="MorCypher — a virtual Morse code device." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="MorCypher — Morse Code Device" />
+    <meta
+      name="twitter:description"
+      content="A virtual Morse code device — tap, type, or click to send Morse. Share-able links, audio, and a live tree decoder."
+    />
+    <meta name="twitter:image" content="https://kiarashfa.github.io/morcypher/og-image.jpg" />
 
-<link rel="icon" href="favicon/favicon.ico" sizes="any" />
-<link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png" />
-<link rel="icon" type="image/png" sizes="16x16" href="favicon/favicon-16x16.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png" />
-<link rel="manifest" href="favicon/site.webmanifest" />
-<link rel="stylesheet" href="style.css" />
-<script async src="/morcypher/analytics.js"></script>
-</head>
-<body data-theme="dark" data-finish="matte" data-font="mono" data-glow="amber">
-
-<!-- ============== SHARED-LINK BANNER ============== -->
-<div id="share-banner" class="share-banner" hidden>
-  <span class="sb-dot"></span>
-  <div class="sb-text">
-    <strong>Incoming message</strong>
-    <span id="sb-preview"></span>
-  </div>
-  <button class="sb-play" data-action="play-shared">Play</button>
-  <button class="sb-close" data-action="dismiss-shared" aria-label="Dismiss">×</button>
-</div>
-
-<!-- ============== DEVICE ============== -->
-<main class="stage">
-  <div class="device">
-    <!-- screws -->
-    <span class="screw tl"></span><span class="screw tr"></span>
-    <span class="screw bl"></span><span class="screw br"></span>
-
-    <!-- device-mounted action panel: help + reference (left), customize + theme (right) -->
-    <nav class="device-actions left" aria-label="Help and reference">
-      <button class="iconbtn-square" data-action="toggle-help" title="Help & guide" aria-label="Help">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8Zm.5-13.5a3 3 0 0 0-3 3h2a1 1 0 1 1 2 0c0 1-2 1.25-2 3.5h2c0-1.5 2-1.75 2-3.5a3 3 0 0 0-3-3Zm-1 8.5h2v2h-2Z" fill="currentColor"/></svg>
-      </button>
-      <button class="iconbtn-square" data-action="toggle-ref" title="Morse reference" aria-label="Reference">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5v-13Zm9 -1.5h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13V4Z" fill="currentColor"/></svg>
-      </button>
-      <button class="iconbtn-square" data-action="toggle-about" title="About this project" aria-label="About">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8Zm-1-12h2v2h-2V8Zm0 4h2v6h-2v-6Z" fill="currentColor"/></svg>
-      </button>
-    </nav>
-    <nav class="device-actions right" aria-label="Customize and theme">
-      <button class="iconbtn-square" data-action="toggle-tweaks" title="Customize" aria-label="Customize">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="15" cy="7" r="2.4" fill="currentColor"/><circle cx="9" cy="17" r="2.4" fill="currentColor"/></svg>
-      </button>
-      <button class="iconbtn-square" data-action="toggle-theme" title="Toggle light/dark" aria-label="Toggle theme">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" fill="currentColor"/></svg>
-      </button>
-    </nav>
-
-    <!-- antenna + status -->
-    <div class="device-head">
-      <div class="status-strip">
-        <span class="led-pill"></span>
-        <span class="status-text" id="status-text" aria-live="polite">READY</span>
-        <span class="signal-bars" aria-hidden="true">
-          <i></i><i></i><i></i><i></i><i></i>
-        </span>
+    <link rel="icon" href="favicon/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png" />
+    <link rel="manifest" href="favicon/site.webmanifest" />
+    <link rel="stylesheet" href="style.css" />
+    <script async src="/morcypher/analytics.js"></script>
+  </head>
+  <body data-theme="dark" data-finish="matte" data-font="mono" data-glow="amber">
+    <!-- ============== SHARED-LINK BANNER ============== -->
+    <div id="share-banner" class="share-banner" hidden>
+      <span class="sb-dot"></span>
+      <div class="sb-text">
+        <strong>Incoming message</strong>
+        <span id="sb-preview"></span>
       </div>
-      <div class="antenna" aria-hidden="true">
-        <svg viewBox="0 0 80 56" class="antenna-svg">
-          <!-- mast -->
-          <rect x="38.5" y="22" width="3" height="30" rx="1" fill="currentColor" opacity=".55"/>
-          <!-- radio waves -->
-          <path d="M40 22 L28 8 L52 8 Z" fill="currentColor" opacity=".25"/>
-          <path d="M40 18 a14 14 0 0 1 14 -14" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" class="wave w1"/>
-          <path d="M40 18 a14 14 0 0 0 -14 -14" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" class="wave w1"/>
-          <path d="M40 14 a20 20 0 0 1 20 -14" stroke="currentColor" fill="none" stroke-width="1.4" stroke-linecap="round" opacity=".65" class="wave w2"/>
-          <path d="M40 14 a20 20 0 0 0 -20 -14" stroke="currentColor" fill="none" stroke-width="1.4" stroke-linecap="round" opacity=".65" class="wave w2"/>
-          <path d="M40 10 a26 26 0 0 1 26 -14" stroke="currentColor" fill="none" stroke-width="1.1" stroke-linecap="round" opacity=".35" class="wave w3"/>
-          <path d="M40 10 a26 26 0 0 0 -26 -14" stroke="currentColor" fill="none" stroke-width="1.1" stroke-linecap="round" opacity=".35" class="wave w3"/>
-          <circle cx="40" cy="22" r="3" fill="currentColor"/>
-        </svg>
-      </div>
-      <h1 class="device-title">MORSE CODE DEVICE</h1>
-      <p class="device-sub">a binary tree, a beep, a message</p>
+      <button class="sb-play" data-action="play-shared">Play</button>
+      <button class="sb-close" data-action="dismiss-shared" aria-label="Dismiss">×</button>
     </div>
 
-    <!-- TREE PANEL -->
-    <section class="tree-panel">
-      <svg id="tree-svg" viewBox="0 0 1000 540" preserveAspectRatio="xMidYMid meet" aria-label="Morse code binary tree"></svg>
-      <!-- big letter spotlight -->
-      <div class="letter-spot" id="letter-spot" aria-hidden="true">
-        <span class="ls-glyph"></span>
-        <span class="ls-morse"></span>
-      </div>
-    </section>
+    <!-- ============== DEVICE ============== -->
+    <main class="stage">
+      <div class="device">
+        <!-- screws -->
+        <span class="screw tl"></span><span class="screw tr"></span> <span class="screw bl"></span
+        ><span class="screw br"></span>
 
-    <!-- live readout strip -->
-    <section class="readout">
-      <div class="readout-row">
-        <span class="readout-label">SIGNAL</span>
-        <div class="readout-marks" id="readout-marks">
-          <span class="rm-placeholder">— tap to send —</span>
-        </div>
-        <div class="decode-countdown"><div class="dc-fill" id="dc-fill"></div></div>
-      </div>
-      <div class="readout-row">
-        <span class="readout-label">DECODED</span>
-        <div class="readout-text" id="decoded-text" data-empty="Your message appears here…"></div>
-        <div class="readout-tools">
-          <button class="ghostbtn" data-action="copy-text" title="Copy text">
-            <svg viewBox="0 0 24 24"><path d="M9 3h9a2 2 0 0 1 2 2v12h-2V5H9V3Zm-4 4h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" fill="currentColor"/></svg>
+        <!-- device-mounted action panel: help + reference (left), customize + theme (right) -->
+        <nav class="device-actions left" aria-label="Help and reference">
+          <button
+            class="iconbtn-square"
+            data-action="toggle-help"
+            title="Help & guide"
+            aria-label="Help"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8Zm.5-13.5a3 3 0 0 0-3 3h2a1 1 0 1 1 2 0c0 1-2 1.25-2 3.5h2c0-1.5 2-1.75 2-3.5a3 3 0 0 0-3-3Zm-1 8.5h2v2h-2Z"
+                fill="currentColor"
+              />
+            </svg>
           </button>
-          <button class="ghostbtn" data-action="copy-morse" title="Copy morse">
-            <svg viewBox="0 0 24 24"><circle cx="4" cy="12" r="2" fill="currentColor"/><rect x="9" y="10.5" width="11" height="3" rx="1.4" fill="currentColor"/></svg>
+          <button
+            class="iconbtn-square"
+            data-action="toggle-ref"
+            title="Morse reference"
+            aria-label="Reference"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5v-13Zm9 -1.5h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13V4Z"
+                fill="currentColor"
+              />
+            </svg>
           </button>
-          <button class="ghostbtn" data-action="clear" title="Clear">
-            <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7Zm3-3h6l1 2H8l1-2Z" fill="currentColor"/></svg>
+          <button
+            class="iconbtn-square"
+            data-action="toggle-about"
+            title="About this project"
+            aria-label="About"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8Zm-1-12h2v2h-2V8Zm0 4h2v6h-2v-6Z"
+                fill="currentColor"
+              />
+            </svg>
           </button>
-        </div>
-      </div>
-      <div class="readout-row history-row">
-        <span class="readout-label">TAPE</span>
-        <div class="history-tape" id="history-tape" data-empty="— recent letters appear here —"></div>
-        <button class="ghostbtn" data-action="clear-history" title="Clear tape">
-          <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7Zm3-3h6l1 2H8l1-2Z" fill="currentColor"/></svg>
-        </button>
-      </div>
-    </section>
+        </nav>
+        <nav class="device-actions right" aria-label="Customize and theme">
+          <button
+            class="iconbtn-square"
+            data-action="toggle-tweaks"
+            title="Customize"
+            aria-label="Customize"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4 7h9M17 7h3M4 17h3M11 17h9"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                fill="none"
+              />
+              <circle cx="15" cy="7" r="2.4" fill="currentColor" />
+              <circle cx="9" cy="17" r="2.4" fill="currentColor" />
+            </svg>
+          </button>
+          <button
+            class="iconbtn-square"
+            data-action="toggle-theme"
+            title="Toggle light/dark"
+            aria-label="Toggle theme"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" fill="currentColor" />
+            </svg>
+          </button>
+        </nav>
 
-    <!-- input pad / mode tabs -->
-    <section class="inputbay">
-      <nav class="tabs" role="tablist">
-        <button class="tab active" data-tab="key" role="tab" aria-selected="true">KEY</button>
-        <button class="tab" data-tab="t2m" role="tab" aria-selected="false">TEXT → MORSE</button>
-        <button class="tab" data-tab="m2t" role="tab" aria-selected="false">MORSE → TEXT</button>
-        <button class="tab" data-tab="drill" role="tab" aria-selected="false">DRILL</button>
-      </nav>
-
-      <!-- KEY tab -->
-      <div class="tabpanel" data-panel="key">
-        <div class="keypad" id="keypad" aria-label="Tap pad. Tap = dot, hold = dash.">
-          <div class="keypad-inner">
-            <span class="keypad-label">TAP&nbsp;·&nbsp;HOLD</span>
-            <span class="keypad-symbol" id="keypad-symbol">·</span>
-            <span class="keypad-hint">tap = dot &nbsp;|&nbsp; hold = dash</span>
+        <!-- antenna + status -->
+        <div class="device-head">
+          <div class="status-strip">
+            <span class="led-pill"></span>
+            <span class="status-text" id="status-text" aria-live="polite">READY</span>
+            <span class="signal-bars" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i>
+            </span>
           </div>
-          <span class="keypad-ring"></span>
-        </div>
-        <div class="key-aux">
-          <button class="pillbtn" data-action="dot">DOT&nbsp;·</button>
-          <button class="pillbtn" data-action="dash">DASH&nbsp;—</button>
-          <button class="pillbtn ghost" data-action="space">SPACE</button>
-          <button class="pillbtn ghost" data-action="backspace">⌫</button>
-        </div>
-      </div>
-
-      <!-- TEXT → MORSE tab -->
-      <div class="tabpanel" data-panel="t2m" hidden>
-        <textarea id="t2m-input" rows="3" placeholder="Type a message — &quot;hello world&quot;…" maxlength="240"></textarea>
-        <div class="row">
-          <button class="primarybtn" data-action="play-t2m">
-            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7L8 5Z" fill="currentColor"/></svg>
-            Transmit
-          </button>
-          <button class="pillbtn ghost" data-action="stop-t2m">Stop</button>
-          <button class="iconbtn iconbtn-square" data-action="share-t2m" title="Copy shareable link" aria-label="Share">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 7 8h3v8h4V8h3l-5-5Zm-7 13v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3h-2v3H7v-3H5Z" fill="currentColor"/></svg>
-          </button>
-        </div>
-        <div class="preview" id="t2m-preview" data-empty="Morse preview…"></div>
-      </div>
-
-      <!-- MORSE → TEXT tab -->
-      <div class="tabpanel" data-panel="m2t" hidden>
-        <textarea id="m2t-input" rows="3" placeholder="Paste Morse: &quot;.... . .-.. .-.. ---&quot; — letters use spaces, words use  /  or 3 spaces"></textarea>
-        <div class="row">
-          <button class="primarybtn" data-action="play-m2t">
-            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7L8 5Z" fill="currentColor"/></svg>
-            Transmit
-          </button>
-          <button class="pillbtn ghost" data-action="stop-m2t">Stop</button>
-          <button class="pillbtn ghost" data-action="m2t-dot" title="Insert dot">·</button>
-          <button class="pillbtn ghost" data-action="m2t-dash" title="Insert dash">—</button>
-          <button class="pillbtn ghost" data-action="m2t-slash" title="Word break">/</button>
-          <button class="pillbtn ghost" data-action="m2t-clear">Clear</button>
-        </div>
-        <div class="preview" id="m2t-preview" data-empty="Decoded text…"></div>
-      </div>
-
-      <!-- DRILL tab -->
-      <div class="tabpanel" data-panel="drill" hidden>
-        <div class="drill-head">
-          <div class="drill-score-block">
-            <span class="ds-label">SCORE</span>
-            <strong id="drill-score">0 / 0</strong>
-            <span class="ds-streak" id="drill-streak" aria-label="streak"></span>
+          <div class="antenna" aria-hidden="true">
+            <svg viewBox="0 0 80 56" class="antenna-svg">
+              <!-- mast -->
+              <rect
+                x="38.5"
+                y="22"
+                width="3"
+                height="30"
+                rx="1"
+                fill="currentColor"
+                opacity=".55"
+              />
+              <!-- radio waves -->
+              <path d="M40 22 L28 8 L52 8 Z" fill="currentColor" opacity=".25" />
+              <path
+                d="M40 18 a14 14 0 0 1 14 -14"
+                stroke="currentColor"
+                fill="none"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                class="wave w1"
+              />
+              <path
+                d="M40 18 a14 14 0 0 0 -14 -14"
+                stroke="currentColor"
+                fill="none"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                class="wave w1"
+              />
+              <path
+                d="M40 14 a20 20 0 0 1 20 -14"
+                stroke="currentColor"
+                fill="none"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                opacity=".65"
+                class="wave w2"
+              />
+              <path
+                d="M40 14 a20 20 0 0 0 -20 -14"
+                stroke="currentColor"
+                fill="none"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                opacity=".65"
+                class="wave w2"
+              />
+              <path
+                d="M40 10 a26 26 0 0 1 26 -14"
+                stroke="currentColor"
+                fill="none"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                opacity=".35"
+                class="wave w3"
+              />
+              <path
+                d="M40 10 a26 26 0 0 0 -26 -14"
+                stroke="currentColor"
+                fill="none"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                opacity=".35"
+                class="wave w3"
+              />
+              <circle cx="40" cy="22" r="3" fill="currentColor" />
+            </svg>
           </div>
-          <div class="seg drill-pool-seg" data-tweak-local="drill-pool" role="tablist" aria-label="Practice pool">
-            <button class="seg-btn active" data-val="letters">A–Z</button>
-            <button class="seg-btn" data-val="alnum">+0–9</button>
-            <button class="seg-btn" data-val="all">+Punct</button>
+          <h1 class="device-title">MORSE CODE DEVICE</h1>
+          <p class="device-sub">a binary tree, a beep, a message</p>
+        </div>
+
+        <!-- TREE PANEL -->
+        <section class="tree-panel">
+          <svg
+            id="tree-svg"
+            viewBox="0 0 1000 540"
+            preserveAspectRatio="xMidYMid meet"
+            aria-label="Morse code binary tree"
+          ></svg>
+          <!-- big letter spotlight -->
+          <div class="letter-spot" id="letter-spot" aria-hidden="true">
+            <span class="ls-glyph"></span>
+            <span class="ls-morse"></span>
+          </div>
+        </section>
+
+        <!-- live readout strip -->
+        <section class="readout">
+          <div class="readout-row">
+            <span class="readout-label">SIGNAL</span>
+            <div class="readout-marks" id="readout-marks">
+              <span class="rm-placeholder">— tap to send —</span>
+            </div>
+            <div class="decode-countdown"><div class="dc-fill" id="dc-fill"></div></div>
+          </div>
+          <div class="readout-row">
+            <span class="readout-label">DECODED</span>
+            <div
+              class="readout-text"
+              id="decoded-text"
+              data-empty="Your message appears here…"
+            ></div>
+            <div class="readout-tools">
+              <button class="ghostbtn" data-action="copy-text" title="Copy text">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M9 3h9a2 2 0 0 1 2 2v12h-2V5H9V3Zm-4 4h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </button>
+              <button class="ghostbtn" data-action="copy-morse" title="Copy morse">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="4" cy="12" r="2" fill="currentColor" />
+                  <rect x="9" y="10.5" width="11" height="3" rx="1.4" fill="currentColor" />
+                </svg>
+              </button>
+              <button class="ghostbtn" data-action="clear" title="Clear">
+                <svg viewBox="0 0 24 24">
+                  <path d="M6 7h12l-1 13H7L6 7Zm3-3h6l1 2H8l1-2Z" fill="currentColor" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="readout-row history-row">
+            <span class="readout-label">TAPE</span>
+            <div
+              class="history-tape"
+              id="history-tape"
+              data-empty="— recent letters appear here —"
+            ></div>
+            <button class="ghostbtn" data-action="clear-history" title="Clear tape">
+              <svg viewBox="0 0 24 24">
+                <path d="M6 7h12l-1 13H7L6 7Zm3-3h6l1 2H8l1-2Z" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- input pad / mode tabs -->
+        <section class="inputbay">
+          <nav class="tabs" role="tablist">
+            <button class="tab active" data-tab="key" role="tab" aria-selected="true">KEY</button>
+            <button class="tab" data-tab="t2m" role="tab" aria-selected="false">
+              TEXT → MORSE
+            </button>
+            <button class="tab" data-tab="m2t" role="tab" aria-selected="false">
+              MORSE → TEXT
+            </button>
+            <button class="tab" data-tab="drill" role="tab" aria-selected="false">DRILL</button>
+          </nav>
+
+          <!-- KEY tab -->
+          <div class="tabpanel" data-panel="key">
+            <div class="keypad" id="keypad" aria-label="Tap pad. Tap = dot, hold = dash.">
+              <div class="keypad-inner">
+                <span class="keypad-label">TAP&nbsp;·&nbsp;HOLD</span>
+                <span class="keypad-symbol" id="keypad-symbol">·</span>
+                <span class="keypad-hint">tap = dot &nbsp;|&nbsp; hold = dash</span>
+              </div>
+              <span class="keypad-ring"></span>
+            </div>
+            <div class="key-aux">
+              <button class="pillbtn" data-action="dot">DOT&nbsp;·</button>
+              <button class="pillbtn" data-action="dash">DASH&nbsp;—</button>
+              <button class="pillbtn ghost" data-action="space">SPACE</button>
+              <button class="pillbtn ghost" data-action="backspace">⌫</button>
+            </div>
+          </div>
+
+          <!-- TEXT → MORSE tab -->
+          <div class="tabpanel" data-panel="t2m" hidden>
+            <textarea
+              id="t2m-input"
+              rows="3"
+              placeholder='Type a message — "hello world"…'
+              maxlength="240"
+            ></textarea>
+            <div class="row">
+              <button class="primarybtn" data-action="play-t2m">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7L8 5Z" fill="currentColor" /></svg>
+                Transmit
+              </button>
+              <button class="pillbtn ghost" data-action="stop-t2m">Stop</button>
+              <button
+                class="iconbtn iconbtn-square"
+                data-action="share-t2m"
+                title="Copy shareable link"
+                aria-label="Share"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M12 3 7 8h3v8h4V8h3l-5-5Zm-7 13v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3h-2v3H7v-3H5Z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div class="preview" id="t2m-preview" data-empty="Morse preview…"></div>
+          </div>
+
+          <!-- MORSE → TEXT tab -->
+          <div class="tabpanel" data-panel="m2t" hidden>
+            <textarea
+              id="m2t-input"
+              rows="3"
+              placeholder='Paste Morse: ".... . .-.. .-.. ---" — letters use spaces, words use  /  or 3 spaces'
+            ></textarea>
+            <div class="row">
+              <button class="primarybtn" data-action="play-m2t">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7L8 5Z" fill="currentColor" /></svg>
+                Transmit
+              </button>
+              <button class="pillbtn ghost" data-action="stop-m2t">Stop</button>
+              <button class="pillbtn ghost" data-action="m2t-dot" title="Insert dot">·</button>
+              <button class="pillbtn ghost" data-action="m2t-dash" title="Insert dash">—</button>
+              <button class="pillbtn ghost" data-action="m2t-slash" title="Word break">/</button>
+              <button class="pillbtn ghost" data-action="m2t-clear">Clear</button>
+            </div>
+            <div class="preview" id="m2t-preview" data-empty="Decoded text…"></div>
+          </div>
+
+          <!-- DRILL tab -->
+          <div class="tabpanel" data-panel="drill" hidden>
+            <div class="drill-head">
+              <div class="drill-score-block">
+                <span class="ds-label">SCORE</span>
+                <strong id="drill-score">0 / 0</strong>
+                <span class="ds-streak" id="drill-streak" aria-label="streak"></span>
+              </div>
+              <div
+                class="seg drill-pool-seg"
+                data-tweak-local="drill-pool"
+                role="tablist"
+                aria-label="Practice pool"
+              >
+                <button class="seg-btn active" data-val="letters">A–Z</button>
+                <button class="seg-btn" data-val="alnum">+0–9</button>
+                <button class="seg-btn" data-val="all">+Punct</button>
+              </div>
+            </div>
+            <div class="drill-mode-row">
+              <span class="dm-label">MODE</span>
+              <div
+                class="seg drill-mode-seg"
+                data-tweak="drillMode"
+                role="tablist"
+                aria-label="Drill mode"
+              >
+                <button
+                  class="seg-btn"
+                  data-val="blind"
+                  title="Hide the Morse code — listen and guess"
+                >
+                  Blind
+                </button>
+                <button
+                  class="seg-btn"
+                  data-val="visible"
+                  title="Show the Morse code — read and guess"
+                >
+                  Visible
+                </button>
+              </div>
+            </div>
+            <div class="drill-prompt">
+              <button class="drill-replay" data-action="drill-replay" title="Replay morse">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 4V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-8Z" fill="currentColor" />
+                </svg>
+              </button>
+              <div class="drill-morse hidden" id="drill-morse">— — —</div>
+            </div>
+            <div
+              class="drill-choices"
+              id="drill-choices"
+              role="group"
+              aria-label="Pick the letter"
+            ></div>
+            <div class="drill-feedback" id="drill-feedback" aria-live="polite"></div>
+            <div class="row drill-row">
+              <button class="primarybtn" data-action="drill-next">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7L8 5Z" fill="currentColor" /></svg>
+                Next
+              </button>
+              <button class="pillbtn ghost" data-action="drill-reset">Reset score</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- bottom control rail -->
+        <section class="rail">
+          <div class="rail-row">
+            <button class="sos" data-action="sos" title="Send SOS">
+              <span class="sos-glyph"
+                >·&nbsp;·&nbsp;·&nbsp;&nbsp;—&nbsp;—&nbsp;—&nbsp;&nbsp;·&nbsp;·&nbsp;·</span
+              >
+              <strong>SOS</strong>
+            </button>
+            <button class="audiotoggle" id="audiotoggle" aria-pressed="true" title="Toggle sound">
+              <svg viewBox="0 0 24 24" class="on">
+                <path
+                  d="M5 9v6h4l5 4V5L9 9H5Zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4Z"
+                  fill="currentColor"
+                />
+              </svg>
+              <span>Sound</span>
+            </button>
+          </div>
+        </section>
+
+        <div class="device-foot">
+          <span class="foot-mark">⌁ CW · 1895 · MODEL B</span>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <span id="copyright">© 2026 Kiarash Farajzadehahary</span>
+    </footer>
+
+    <!-- ============== HELP DRAWER ============== -->
+    <aside class="drawer" id="help-drawer" hidden aria-label="Help &amp; guide">
+      <header class="drawer-head">
+        <h2>Manual</h2>
+        <button class="iconbtn-square ghost" data-action="toggle-help" aria-label="Close">✕</button>
+      </header>
+      <div class="drawer-body">
+        <p class="help-lead">A virtual telegraph key. Four input modes, one tree.</p>
+
+        <section class="help-section">
+          <h3>
+            <span class="hs-num">1</span> KEY <span class="hs-sub">— tap, hold, click, type</span>
+          </h3>
+          <ul class="tip-list">
+            <li>
+              <kbd>Space</kbd><span>tap = <b>dot</b> · hold = <b>dash</b></span>
+            </li>
+            <li><kbd>L-click</kbd> / <kbd>R-click</kbd><span>on the pad = dot / dash</span></li>
+            <li><kbd>Tap</kbd> / <kbd>Hold</kbd><span>on the pad = dot / dash (mobile)</span></li>
+            <li>
+              <kbd>A–Z</kbd> <kbd>0–9</kbd
+              ><span>live-type any letter and watch the path light up</span>
+            </li>
+            <li>
+              <kbd>·</kbd> <kbd>—</kbd> <kbd>␣</kbd> <kbd>⌫</kbd
+              ><span>buttons: insert dot, dash, word break, backspace</span>
+            </li>
+          </ul>
+          <p class="help-note">
+            A short countdown bar fills under SIGNAL while you wait; when it completes, the buffer
+            is decoded into a letter.
+          </p>
+        </section>
+
+        <section class="help-section">
+          <h3>
+            <span class="hs-num">2</span> TEXT → MORSE
+            <span class="hs-sub">— transmit a sentence</span>
+          </h3>
+          <ul class="tip-list">
+            <li>
+              <kbd>Type</kbd
+              ><span
+                >any message, then hit <b>Transmit</b> to play it through the tree + audio</span
+              >
+            </li>
+            <li>
+              <kbd>Speed</kbd
+              ><span>open <b>Customize</b> to adjust WPM (5 = beginner, 40 = expert)</span>
+            </li>
+            <li>
+              <kbd>Share</kbd><span>copies a shareable link with the Morse encoded in the URL</span>
+            </li>
+          </ul>
+        </section>
+
+        <section class="help-section">
+          <h3>
+            <span class="hs-num">3</span> MORSE → TEXT <span class="hs-sub">— paste raw morse</span>
+          </h3>
+          <ul class="tip-list">
+            <li><kbd>·</kbd> <kbd>—</kbd><span>insert dot or dash buttons</span></li>
+            <li>
+              <kbd>space</kbd><span>between dot/dash groups separates <b>letters</b></span>
+            </li>
+            <li>
+              <kbd>/</kbd><span>or 3 spaces separates <b>words</b></span>
+            </li>
+            <li><kbd>Transmit</kbd><span>plays the decoded text through the tree + audio</span></li>
+          </ul>
+          <p class="help-note">Accepts ·, •, —, –, ., - interchangeably.</p>
+        </section>
+
+        <section class="help-section">
+          <h3><span class="hs-num">4</span> DRILL <span class="hs-sub">— practice mode</span></h3>
+          <ul class="tip-list">
+            <li><kbd>Listen</kbd><span>a random letter plays through the tree</span></li>
+            <li><kbd>Tap</kbd><span>which letter you heard from the 4 choices</span></li>
+            <li><kbd>↻</kbd><span>replays the current letter</span></li>
+            <li><kbd>Pool</kbd><span>switch between A–Z, +0–9, or +punctuation</span></li>
+            <li>
+              <kbd>Mode</kbd
+              ><span
+                ><b>Blind</b> hides the code (train your ear); <b>Visible</b> shows it (learn by
+                reading) — in Customize</span
+              >
+            </li>
+          </ul>
+          <p class="help-note">Three correct in a row unlocks a streak badge.</p>
+        </section>
+
+        <section class="help-section">
+          <h3><span class="hs-num">★</span> Tips</h3>
+          <ul class="tip-list">
+            <li><kbd>SOS</kbd><span>one-tap distress signal · · · — — — · · ·</span></li>
+            <li>
+              <kbd>Tone</kbd><span>Sine = soft, Telegraph = classic, Buzzer = old-school</span>
+            </li>
+            <li><kbd>Sound</kbd><span>toggle audio without stopping the visuals</span></li>
+            <li><kbd>Tape</kbd><span>click any recent letter to replay it</span></li>
+          </ul>
+        </section>
+      </div>
+    </aside>
+
+    <!-- ============== REFERENCE DRAWER ============== -->
+    <aside class="drawer" id="ref-drawer" hidden aria-label="Morse reference">
+      <header class="drawer-head">
+        <h2>Reference</h2>
+        <button class="iconbtn" data-action="toggle-ref" aria-label="Close">✕</button>
+      </header>
+      <div class="drawer-body">
+        <div class="ref-section">
+          <h3>Letters</h3>
+          <div class="ref-grid" id="ref-letters"></div>
+        </div>
+        <div class="ref-section">
+          <h3>Numbers</h3>
+          <div class="ref-grid" id="ref-numbers"></div>
+        </div>
+        <div class="ref-section">
+          <h3>Punctuation</h3>
+          <div class="ref-grid" id="ref-punct"></div>
+        </div>
+        <div class="ref-tip">
+          <strong>Tip.</strong> Tap any cell to hear it. Letter gap = 3 units, word gap = 7 units.
+          Standard speed counts <em>PARIS</em> per minute.
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============== ABOUT DRAWER ============== -->
+    <aside class="drawer" id="about-drawer" hidden aria-label="About this project">
+      <header class="drawer-head">
+        <h2>About</h2>
+        <button class="iconbtn-square ghost" data-action="toggle-about" aria-label="Close">
+          ✕
+        </button>
+      </header>
+      <div class="drawer-body">
+        <p class="help-lead">
+          I always wanted the most complete Morse code device — something with a real visual and
+          educational feel — for myself. Now that I'm vibe-coding little pages for the things I
+          love, I finally built it.
+        </p>
+
+        <section class="help-section">
+          <h3><span class="hs-num">✦</span> What this is</h3>
+          <ul class="tip-list">
+            <li>
+              <kbd>Tree</kbd
+              ><span
+                >a live <b>binary tree</b> decoder — every dot goes left, every dash goes right,
+                lighting the path to each letter</span
+              >
+            </li>
+            <li>
+              <kbd>Key</kbd
+              ><span>tap, hold, click, or type to send Morse with real-time audio</span>
+            </li>
+            <li>
+              <kbd>Tools</kbd
+              ><span
+                >two-way <b>text ↔ Morse</b> conversion, a practice <b>drill</b>, and shareable
+                message links</span
+              >
+            </li>
+            <li>
+              <kbd>Style</kbd
+              ><span>themes, finishes, glow colors, fonts, and speed — make it yours</span>
+            </li>
+          </ul>
+          <p class="help-note">
+            Built entirely client-side. No accounts, no message ever leaves your browser… just a
+            beep and a message.
+          </p>
+        </section>
+
+        <section class="help-section">
+          <h3><span class="hs-num">☻</span> The developer</h3>
+          <p class="help-lead" style="margin: 0">
+            Made by Kiarash — a hobby project born from loving the craft of old communication tech
+            and the fun of building small, polished things.
+          </p>
+          <ul class="tip-list">
+            <li>
+              <kbd>↗</kbd
+              ><span
+                >More projects on
+                <a
+                  class="about-link"
+                  href="https://github.com/kiarashfa"
+                  target="_blank"
+                  rel="noopener"
+                  >github.com/kiarashfa</a
+                ></span
+              >
+            </li>
+            <li>
+              <kbd>⌂</kbd
+              ><span
+                >Personal site:
+                <a
+                  class="about-link"
+                  href="https://kiarashfa.github.io/website/"
+                  target="_blank"
+                  rel="noopener"
+                  >kiarashfa.github.io/website</a
+                ></span
+              >
+            </li>
+            <li>
+              <kbd>@</kbd
+              ><span
+                >Say hi at
+                <a class="about-link" href="mailto:kiarashfa@gmail.com"
+                  >kiarashfa@gmail.com</a
+                ></span
+              >
+            </li>
+          </ul>
+        </section>
+
+        <section class="help-section">
+          <h3><span class="hs-num">♥</span> Support the project</h3>
+          <p class="help-lead" style="margin: 0">
+            MorCypher is free, without ads, and no signup, and there are no telegraph fees. If it
+            earned a spot on your desk, you can help keep the little machines coming.
+          </p>
+          <div class="support-row">
+            <a
+              class="support-btn"
+              href="https://www.paypal.com/donate/?hosted_button_id=S3BD5XFBMMWSJ"
+              target="_blank"
+              rel="noopener"
+              title="Donate via PayPal"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M15.607 4.653H8.941L6.645 19.251H1.82L4.862 0h7.995c3.754 0 6.375 2.294 6.473 5.513-.648-.478-2.105-.86-3.722-.86m6.57 5.546c0 3.41-3.01 6.853-6.958 6.853h-2.493L11.595 24H6.74l1.845-11.538h3.592c4.208 0 7.346-3.634 7.153-6.949a5.24 5.24 0 0 1 2.848 4.686M9.653 5.546h6.408c.907 0 1.942.222 2.363.541-.195 2.741-2.655 5.483-6.441 5.483H8.714Z"
+                />
+              </svg>
+              <span>PayPal</span>
+            </a>
+            <a
+              class="support-btn"
+              href="https://www.buymeacoffee.com/kiarashfa"
+              target="_blank"
+              rel="noopener"
+              title="Buy Me a Coffee"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M20.216 6.415l-.132-.666c-.119-.598-.388-1.163-1.001-1.379-.197-.069-.42-.098-.57-.241-.152-.143-.196-.366-.231-.572-.065-.378-.125-.756-.192-1.133-.057-.325-.102-.69-.25-.987-.195-.4-.597-.634-.996-.788a5.723 5.723 0 00-.626-.194c-1-.263-2.05-.36-3.077-.416a25.834 25.834 0 00-3.7.062c-.915.083-1.88.184-2.75.5-.318.116-.646.256-.888.501-.297.302-.393.77-.177 1.146.154.267.415.456.692.58.36.162.737.284 1.123.366 1.075.238 2.189.331 3.287.37 1.218.05 2.437.01 3.65-.118.299-.033.598-.073.896-.119.352-.054.578-.513.474-.834-.124-.383-.457-.531-.834-.473-.466.074-.96.108-1.382.146-1.177.08-2.358.082-3.536.006a22.228 22.228 0 01-1.157-.107c-.086-.01-.18-.025-.258-.036-.243-.036-.484-.08-.724-.13-.111-.027-.111-.185 0-.212h.005c.277-.06.557-.108.838-.147h.002c.131-.009.263-.032.394-.048a25.076 25.076 0 013.426-.12c.674.019 1.347.067 2.017.144l.228.031c.267.04.533.088.798.145.392.085.895.113 1.07.542.055.137.08.288.111.431l.319 1.484a.237.237 0 01-.199.284h-.003c-.037.006-.075.01-.112.015a36.704 36.704 0 01-4.743.295 37.059 37.059 0 01-4.699-.304c-.14-.017-.293-.042-.417-.06-.326-.048-.649-.108-.973-.161-.393-.065-.768-.032-1.123.161-.29.16-.527.404-.675.701-.154.316-.199.66-.267 1-.069.34-.176.707-.135 1.056.087.753.613 1.365 1.37 1.502a39.69 39.69 0 0011.343.376.483.483 0 01.535.53l-.071.697-1.018 9.907c-.041.41-.047.832-.125 1.237-.122.637-.553 1.028-1.182 1.171-.577.131-1.165.2-1.756.205-.656.004-1.31-.025-1.966-.022-.699.004-1.556-.06-2.095-.58-.475-.458-.54-1.174-.605-1.793l-.731-7.013-.322-3.094c-.037-.351-.286-.695-.678-.678-.336.015-.718.3-.678.679l.228 2.185.949 9.112c.147 1.344 1.174 2.068 2.446 2.272.742.12 1.503.144 2.257.156.966.016 1.942.053 2.892-.122 1.408-.258 2.465-1.198 2.616-2.657.34-3.332.683-6.663 1.024-9.995l.215-2.087a.484.484 0 01.39-.426c.402-.078.787-.212 1.074-.518.455-.488.546-1.124.385-1.766zm-1.478.772c-.145.137-.363.201-.578.233-2.416.359-4.866.54-7.308.46-1.748-.06-3.477-.254-5.207-.498-.17-.024-.353-.055-.47-.18-.22-.236-.111-.71-.054-.995.052-.26.152-.609.463-.646.484-.057 1.046.148 1.526.22.577.088 1.156.159 1.737.212 2.48.226 5.002.19 7.472-.14.45-.06.899-.13 1.345-.21.399-.072.84-.206 1.08.206.166.281.188.657.162.974a.544.544 0 01-.169.364zm-6.159 3.9c-.862.37-1.84.788-3.109.788a5.884 5.884 0 01-1.569-.217l.877 9.004c.065.78.717 1.38 1.5 1.38 0 0 1.243.065 1.658.065.447 0 1.786-.065 1.786-.065.783 0 1.434-.6 1.499-1.38l.94-9.95a3.996 3.996 0 00-1.322-.238c-.826 0-1.491.284-2.26.613z"
+                />
+              </svg>
+              <span>Buy Me a Coffee</span>
+            </a>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- ============== TWEAKS DRAWER ============== -->
+    <aside class="drawer right" id="tweaks-drawer" hidden aria-label="Customize">
+      <header class="drawer-head">
+        <h2>Customize</h2>
+        <button class="iconbtn" data-action="toggle-tweaks" aria-label="Close">✕</button>
+      </header>
+      <div class="drawer-body">
+        <div class="tweak">
+          <div class="tweak-label">Tree layout</div>
+          <div class="seg seg-grid tree-model-seg" data-tweak="tree-model">
+            <button
+              class="seg-btn"
+              data-val="1"
+              title="Original — letters as tree, numbers + punctuation as chip rows"
+            >
+              <span class="tm-name">Original</span>
+              <span class="tm-sub">Letters + chips</span>
+            </button>
+            <button
+              class="seg-btn"
+              data-val="2"
+              title="Extended — numbers + punctuation integrated as deeper LEDs"
+            >
+              <span class="tm-name">Extended</span>
+              <span class="tm-sub">All as LEDs</span>
+            </button>
+            <button
+              class="seg-btn"
+              data-val="3"
+              title="Letters only — clean tree, no numbers or punctuation"
+            >
+              <span class="tm-name">Letters</span>
+              <span class="tm-sub">No numbers</span>
+            </button>
+            <button
+              class="seg-btn"
+              data-val="4"
+              title="Compact — pure-dot/dash chains along top row, mixed letters branch downward"
+            >
+              <span class="tm-name">Compact</span>
+              <span class="tm-sub">Horizontal spine</span>
+            </button>
           </div>
         </div>
-        <div class="drill-mode-row">
-          <span class="dm-label">MODE</span>
-          <div class="seg drill-mode-seg" data-tweak="drillMode" role="tablist" aria-label="Drill mode">
-            <button class="seg-btn" data-val="blind" title="Hide the Morse code — listen and guess">Blind</button>
-            <button class="seg-btn" data-val="visible" title="Show the Morse code — read and guess">Visible</button>
+
+        <div class="tweak">
+          <div class="tweak-label">Glow color</div>
+          <div class="swatches" data-tweak="glow">
+            <button class="sw" data-val="amber" style="--c: #ffbe5c"></button>
+            <button class="sw" data-val="green" style="--c: #7cf2a0"></button>
+            <button class="sw" data-val="cyan" style="--c: #7adfff"></button>
+            <button class="sw" data-val="magenta" style="--c: #ff7ad8"></button>
+            <button class="sw" data-val="red" style="--c: #ff7a6e"></button>
+          </div>
+          <p class="tweak-help">
+            Active path color. The decoded letter always pulses green for contrast.
+          </p>
+        </div>
+
+        <div class="tweak">
+          <div class="tweak-label">Panel finish</div>
+          <div class="seg seg-grid" data-tweak="finish">
+            <button class="seg-btn" data-val="matte">Matte</button>
+            <button class="seg-btn" data-val="plastic">Plastic</button>
+            <button class="seg-btn" data-val="wood">Wood</button>
+            <button class="seg-btn" data-val="pcb">Circuit</button>
+            <button class="seg-btn" data-val="brushed">Brushed</button>
           </div>
         </div>
-        <div class="drill-prompt">
-          <button class="drill-replay" data-action="drill-replay" title="Replay morse">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-8Z" fill="currentColor"/></svg>
-          </button>
-          <div class="drill-morse hidden" id="drill-morse">— — —</div>
+
+        <div class="tweak">
+          <div class="tweak-label">Typeface</div>
+          <div class="seg seg-grid" data-tweak="font">
+            <button class="seg-btn" data-val="mono">Mono</button>
+            <button class="seg-btn" data-val="grotesk">Grotesk</button>
+            <button class="seg-btn" data-val="serif">Serif</button>
+          </div>
         </div>
-        <div class="drill-choices" id="drill-choices" role="group" aria-label="Pick the letter"></div>
-        <div class="drill-feedback" id="drill-feedback" aria-live="polite"></div>
-        <div class="row drill-row">
-          <button class="primarybtn" data-action="drill-next">
-            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7L8 5Z" fill="currentColor"/></svg>
-            Next
-          </button>
-          <button class="pillbtn ghost" data-action="drill-reset">Reset score</button>
+
+        <div class="tweak">
+          <div class="tweak-label">LED scale <b id="led-scale-val">1.0×</b></div>
+          <input type="range" id="led-scale" min="0.7" max="1.4" step="0.05" value="1" />
         </div>
+
+        <div class="tweak">
+          <div class="tweak-label">Speed <b id="wpm-val">15</b> WPM</div>
+          <input type="range" id="wpm" min="5" max="40" step="1" value="15" />
+        </div>
+
+        <div class="tweak">
+          <div class="tweak-label">Tone</div>
+          <div class="seg seg-grid" data-tweak="tone">
+            <button class="seg-btn" data-val="sine">Sine</button>
+            <button class="seg-btn" data-val="telegraph">Telegraph</button>
+            <button class="seg-btn" data-val="buzzer">Buzzer</button>
+          </div>
+        </div>
+
+        <div class="tweak">
+          <div class="tweak-label">Theme</div>
+          <div class="seg seg-grid" data-tweak="theme">
+            <button class="seg-btn" data-val="dark">Dark</button>
+            <button class="seg-btn" data-val="light">Light</button>
+          </div>
+        </div>
+
+        <div class="tweak">
+          <button class="resetbtn" data-action="reset-defaults">↺ Reset to defaults</button>
+        </div>
+
+        <p class="tweak-help footer-help">Settings persist in your browser.</p>
       </div>
-    </section>
+    </aside>
 
-    <!-- bottom control rail -->
-    <section class="rail">
-      <div class="rail-row">
-        <button class="sos" data-action="sos" title="Send SOS">
-          <span class="sos-glyph">·&nbsp;·&nbsp;·&nbsp;&nbsp;—&nbsp;—&nbsp;—&nbsp;&nbsp;·&nbsp;·&nbsp;·</span>
-          <strong>SOS</strong>
-        </button>
-        <button class="audiotoggle" id="audiotoggle" aria-pressed="true" title="Toggle sound">
-          <svg viewBox="0 0 24 24" class="on"><path d="M5 9v6h4l5 4V5L9 9H5Zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4Z" fill="currentColor"/></svg>
-          <span>Sound</span>
-        </button>
-      </div>
-    </section>
+    <div class="scrim" id="scrim" hidden></div>
 
-    <div class="device-foot">
-      <span class="foot-mark">⌁  CW · 1895 · MODEL B</span>
-    </div>
-  </div>
-</main>
-
-<footer class="site-footer">
-  <span id="copyright">© 2026 Kiarash Farajzadehahary</span>
-</footer>
-
-<!-- ============== HELP DRAWER ============== -->
-<aside class="drawer" id="help-drawer" hidden aria-label="Help &amp; guide">
-  <header class="drawer-head">
-    <h2>Manual</h2>
-    <button class="iconbtn-square ghost" data-action="toggle-help" aria-label="Close">✕</button>
-  </header>
-  <div class="drawer-body">
-    <p class="help-lead">
-      A virtual telegraph key. Four input modes, one tree.
-    </p>
-
-    <section class="help-section">
-      <h3><span class="hs-num">1</span> KEY <span class="hs-sub">— tap, hold, click, type</span></h3>
-      <ul class="tip-list">
-        <li><kbd>Space</kbd><span>tap = <b>dot</b> · hold = <b>dash</b></span></li>
-        <li><kbd>L-click</kbd> / <kbd>R-click</kbd><span>on the pad = dot / dash</span></li>
-        <li><kbd>Tap</kbd> / <kbd>Hold</kbd><span>on the pad = dot / dash (mobile)</span></li>
-        <li><kbd>A–Z</kbd> <kbd>0–9</kbd><span>live-type any letter and watch the path light up</span></li>
-        <li><kbd>·</kbd> <kbd>—</kbd> <kbd>␣</kbd> <kbd>⌫</kbd><span>buttons: insert dot, dash, word break, backspace</span></li>
-      </ul>
-      <p class="help-note">A short countdown bar fills under SIGNAL while you wait; when it completes, the buffer is decoded into a letter.</p>
-    </section>
-
-    <section class="help-section">
-      <h3><span class="hs-num">2</span> TEXT → MORSE <span class="hs-sub">— transmit a sentence</span></h3>
-      <ul class="tip-list">
-        <li><kbd>Type</kbd><span>any message, then hit <b>Transmit</b> to play it through the tree + audio</span></li>
-        <li><kbd>Speed</kbd><span>open <b>Customize</b> to adjust WPM (5 = beginner, 40 = expert)</span></li>
-        <li><kbd>Share</kbd><span>copies a shareable link with the Morse encoded in the URL</span></li>
-      </ul>
-    </section>
-
-    <section class="help-section">
-      <h3><span class="hs-num">3</span> MORSE → TEXT <span class="hs-sub">— paste raw morse</span></h3>
-      <ul class="tip-list">
-        <li><kbd>·</kbd> <kbd>—</kbd><span>insert dot or dash buttons</span></li>
-        <li><kbd>space</kbd><span>between dot/dash groups separates <b>letters</b></span></li>
-        <li><kbd>/</kbd><span>or 3 spaces separates <b>words</b></span></li>
-        <li><kbd>Transmit</kbd><span>plays the decoded text through the tree + audio</span></li>
-      </ul>
-      <p class="help-note">Accepts ·, •, —, –, ., - interchangeably.</p>
-    </section>
-
-    <section class="help-section">
-      <h3><span class="hs-num">4</span> DRILL <span class="hs-sub">— practice mode</span></h3>
-      <ul class="tip-list">
-        <li><kbd>Listen</kbd><span>a random letter plays through the tree</span></li>
-        <li><kbd>Tap</kbd><span>which letter you heard from the 4 choices</span></li>
-        <li><kbd>↻</kbd><span>replays the current letter</span></li>
-        <li><kbd>Pool</kbd><span>switch between A–Z, +0–9, or +punctuation</span></li>
-        <li><kbd>Mode</kbd><span><b>Blind</b> hides the code (train your ear); <b>Visible</b> shows it (learn by reading) — in Customize</span></li>
-      </ul>
-      <p class="help-note">Three correct in a row unlocks a streak badge.</p>
-    </section>
-
-    <section class="help-section">
-      <h3><span class="hs-num">★</span> Tips</h3>
-      <ul class="tip-list">
-        <li><kbd>SOS</kbd><span>one-tap distress signal · · · — — — · · ·</span></li>
-        <li><kbd>Tone</kbd><span>Sine = soft, Telegraph = classic, Buzzer = old-school</span></li>
-        <li><kbd>Sound</kbd><span>toggle audio without stopping the visuals</span></li>
-        <li><kbd>Tape</kbd><span>click any recent letter to replay it</span></li>
-      </ul>
-    </section>
-  </div>
-</aside>
-
-<!-- ============== REFERENCE DRAWER ============== -->
-<aside class="drawer" id="ref-drawer" hidden aria-label="Morse reference">
-  <header class="drawer-head">
-    <h2>Reference</h2>
-    <button class="iconbtn" data-action="toggle-ref" aria-label="Close">✕</button>
-  </header>
-  <div class="drawer-body">
-    <div class="ref-section">
-      <h3>Letters</h3>
-      <div class="ref-grid" id="ref-letters"></div>
-    </div>
-    <div class="ref-section">
-      <h3>Numbers</h3>
-      <div class="ref-grid" id="ref-numbers"></div>
-    </div>
-    <div class="ref-section">
-      <h3>Punctuation</h3>
-      <div class="ref-grid" id="ref-punct"></div>
-    </div>
-    <div class="ref-tip">
-      <strong>Tip.</strong> Tap any cell to hear it. Letter gap = 3 units, word gap = 7 units. Standard speed counts <em>PARIS</em> per minute.
-    </div>
-  </div>
-</aside>
-
-<!-- ============== ABOUT DRAWER ============== -->
-<aside class="drawer" id="about-drawer" hidden aria-label="About this project">
-  <header class="drawer-head">
-    <h2>About</h2>
-    <button class="iconbtn-square ghost" data-action="toggle-about" aria-label="Close">✕</button>
-  </header>
-  <div class="drawer-body">
-    <p class="help-lead">
-      I always wanted the most complete Morse code device — something with a real
-      visual and educational feel — for myself. Now that I'm vibe-coding little
-      pages for the things I love, I finally built it.
-    </p>
-
-    <section class="help-section">
-      <h3><span class="hs-num">✦</span> What this is</h3>
-      <ul class="tip-list">
-        <li><kbd>Tree</kbd><span>a live <b>binary tree</b> decoder — every dot goes left, every dash goes right, lighting the path to each letter</span></li>
-        <li><kbd>Key</kbd><span>tap, hold, click, or type to send Morse with real-time audio</span></li>
-        <li><kbd>Tools</kbd><span>two-way <b>text ↔ Morse</b> conversion, a practice <b>drill</b>, and shareable message links</span></li>
-        <li><kbd>Style</kbd><span>themes, finishes, glow colors, fonts, and speed — make it yours</span></li>
-      </ul>
-      <p class="help-note">Built entirely client-side. No accounts, no message ever leaves your browser… just a beep and a message.</p>
-    </section>
-
-    <section class="help-section">
-      <h3><span class="hs-num">☻</span> The developer</h3>
-      <p class="help-lead" style="margin:0">
-        Made by Kiarash — a hobby project born from loving the craft of old
-        communication tech and the fun of building small, polished things.
-      </p>
-      <ul class="tip-list">
-        <li><kbd>↗</kbd><span>More projects on <a class="about-link" href="https://github.com/kiarashfa" target="_blank" rel="noopener">github.com/kiarashfa</a></span></li>
-        <li><kbd>⌂</kbd><span>Personal site: <a class="about-link" href="https://kiarashfa.github.io/website/" target="_blank" rel="noopener">kiarashfa.github.io/website</a></span></li>
-        <li><kbd>@</kbd><span>Say hi at <a class="about-link" href="mailto:kiarashfa@gmail.com">kiarashfa@gmail.com</a></span></li>
-      </ul>
-    </section>
-
-    <section class="help-section">
-      <h3><span class="hs-num">♥</span> Support the project</h3>
-      <p class="help-lead" style="margin:0">
-        MorCypher is free, without ads, and no signup, and there are no
-        telegraph fees. If it earned a spot on your desk, you can help keep the
-        little machines coming.
-      </p>
-      <div class="support-row">
-        <a class="support-btn" href="https://www.paypal.com/donate/?hosted_button_id=S3BD5XFBMMWSJ" target="_blank" rel="noopener" title="Donate via PayPal">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.607 4.653H8.941L6.645 19.251H1.82L4.862 0h7.995c3.754 0 6.375 2.294 6.473 5.513-.648-.478-2.105-.86-3.722-.86m6.57 5.546c0 3.41-3.01 6.853-6.958 6.853h-2.493L11.595 24H6.74l1.845-11.538h3.592c4.208 0 7.346-3.634 7.153-6.949a5.24 5.24 0 0 1 2.848 4.686M9.653 5.546h6.408c.907 0 1.942.222 2.363.541-.195 2.741-2.655 5.483-6.441 5.483H8.714Z"/></svg>
-          <span>PayPal</span>
-        </a>
-        <a class="support-btn" href="https://www.buymeacoffee.com/kiarashfa" target="_blank" rel="noopener" title="Buy Me a Coffee">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.216 6.415l-.132-.666c-.119-.598-.388-1.163-1.001-1.379-.197-.069-.42-.098-.57-.241-.152-.143-.196-.366-.231-.572-.065-.378-.125-.756-.192-1.133-.057-.325-.102-.69-.25-.987-.195-.4-.597-.634-.996-.788a5.723 5.723 0 00-.626-.194c-1-.263-2.05-.36-3.077-.416a25.834 25.834 0 00-3.7.062c-.915.083-1.88.184-2.75.5-.318.116-.646.256-.888.501-.297.302-.393.77-.177 1.146.154.267.415.456.692.58.36.162.737.284 1.123.366 1.075.238 2.189.331 3.287.37 1.218.05 2.437.01 3.65-.118.299-.033.598-.073.896-.119.352-.054.578-.513.474-.834-.124-.383-.457-.531-.834-.473-.466.074-.96.108-1.382.146-1.177.08-2.358.082-3.536.006a22.228 22.228 0 01-1.157-.107c-.086-.01-.18-.025-.258-.036-.243-.036-.484-.08-.724-.13-.111-.027-.111-.185 0-.212h.005c.277-.06.557-.108.838-.147h.002c.131-.009.263-.032.394-.048a25.076 25.076 0 013.426-.12c.674.019 1.347.067 2.017.144l.228.031c.267.04.533.088.798.145.392.085.895.113 1.07.542.055.137.08.288.111.431l.319 1.484a.237.237 0 01-.199.284h-.003c-.037.006-.075.01-.112.015a36.704 36.704 0 01-4.743.295 37.059 37.059 0 01-4.699-.304c-.14-.017-.293-.042-.417-.06-.326-.048-.649-.108-.973-.161-.393-.065-.768-.032-1.123.161-.29.16-.527.404-.675.701-.154.316-.199.66-.267 1-.069.34-.176.707-.135 1.056.087.753.613 1.365 1.37 1.502a39.69 39.69 0 0011.343.376.483.483 0 01.535.53l-.071.697-1.018 9.907c-.041.41-.047.832-.125 1.237-.122.637-.553 1.028-1.182 1.171-.577.131-1.165.2-1.756.205-.656.004-1.31-.025-1.966-.022-.699.004-1.556-.06-2.095-.58-.475-.458-.54-1.174-.605-1.793l-.731-7.013-.322-3.094c-.037-.351-.286-.695-.678-.678-.336.015-.718.3-.678.679l.228 2.185.949 9.112c.147 1.344 1.174 2.068 2.446 2.272.742.12 1.503.144 2.257.156.966.016 1.942.053 2.892-.122 1.408-.258 2.465-1.198 2.616-2.657.34-3.332.683-6.663 1.024-9.995l.215-2.087a.484.484 0 01.39-.426c.402-.078.787-.212 1.074-.518.455-.488.546-1.124.385-1.766zm-1.478.772c-.145.137-.363.201-.578.233-2.416.359-4.866.54-7.308.46-1.748-.06-3.477-.254-5.207-.498-.17-.024-.353-.055-.47-.18-.22-.236-.111-.71-.054-.995.052-.26.152-.609.463-.646.484-.057 1.046.148 1.526.22.577.088 1.156.159 1.737.212 2.48.226 5.002.19 7.472-.14.45-.06.899-.13 1.345-.21.399-.072.84-.206 1.08.206.166.281.188.657.162.974a.544.544 0 01-.169.364zm-6.159 3.9c-.862.37-1.84.788-3.109.788a5.884 5.884 0 01-1.569-.217l.877 9.004c.065.78.717 1.38 1.5 1.38 0 0 1.243.065 1.658.065.447 0 1.786-.065 1.786-.065.783 0 1.434-.6 1.499-1.38l.94-9.95a3.996 3.996 0 00-1.322-.238c-.826 0-1.491.284-2.26.613z"/></svg>
-          <span>Buy Me a Coffee</span>
-        </a>
-      </div>
-    </section>
-  </div>
-</aside>
-
-<!-- ============== TWEAKS DRAWER ============== -->
-<aside class="drawer right" id="tweaks-drawer" hidden aria-label="Customize">
-  <header class="drawer-head">
-    <h2>Customize</h2>
-    <button class="iconbtn" data-action="toggle-tweaks" aria-label="Close">✕</button>
-  </header>
-  <div class="drawer-body">
-
-    <div class="tweak">
-      <div class="tweak-label">Tree layout</div>
-      <div class="seg seg-grid tree-model-seg" data-tweak="tree-model">
-        <button class="seg-btn" data-val="1" title="Original — letters as tree, numbers + punctuation as chip rows">
-          <span class="tm-name">Original</span>
-          <span class="tm-sub">Letters + chips</span>
-        </button>
-        <button class="seg-btn" data-val="2" title="Extended — numbers + punctuation integrated as deeper LEDs">
-          <span class="tm-name">Extended</span>
-          <span class="tm-sub">All as LEDs</span>
-        </button>
-        <button class="seg-btn" data-val="3" title="Letters only — clean tree, no numbers or punctuation">
-          <span class="tm-name">Letters</span>
-          <span class="tm-sub">No numbers</span>
-        </button>
-        <button class="seg-btn" data-val="4" title="Compact — pure-dot/dash chains along top row, mixed letters branch downward">
-          <span class="tm-name">Compact</span>
-          <span class="tm-sub">Horizontal spine</span>
-        </button>
-      </div>
-    </div>
-
-    <div class="tweak">
-      <div class="tweak-label">Glow color</div>
-      <div class="swatches" data-tweak="glow">
-        <button class="sw" data-val="amber"   style="--c:#ffbe5c"></button>
-        <button class="sw" data-val="green"   style="--c:#7cf2a0"></button>
-        <button class="sw" data-val="cyan"    style="--c:#7adfff"></button>
-        <button class="sw" data-val="magenta" style="--c:#ff7ad8"></button>
-        <button class="sw" data-val="red"     style="--c:#ff7a6e"></button>
-      </div>
-      <p class="tweak-help">Active path color. The decoded letter always pulses green for contrast.</p>
-    </div>
-
-    <div class="tweak">
-      <div class="tweak-label">Panel finish</div>
-      <div class="seg seg-grid" data-tweak="finish">
-        <button class="seg-btn" data-val="matte">Matte</button>
-        <button class="seg-btn" data-val="plastic">Plastic</button>
-        <button class="seg-btn" data-val="wood">Wood</button>
-        <button class="seg-btn" data-val="pcb">Circuit</button>
-        <button class="seg-btn" data-val="brushed">Brushed</button>
-      </div>
-    </div>
-
-    <div class="tweak">
-      <div class="tweak-label">Typeface</div>
-      <div class="seg seg-grid" data-tweak="font">
-        <button class="seg-btn" data-val="mono">Mono</button>
-        <button class="seg-btn" data-val="grotesk">Grotesk</button>
-        <button class="seg-btn" data-val="serif">Serif</button>
-      </div>
-    </div>
-
-    <div class="tweak">
-      <div class="tweak-label">LED scale <b id="led-scale-val">1.0×</b></div>
-      <input type="range" id="led-scale" min="0.7" max="1.4" step="0.05" value="1" />
-    </div>
-
-    <div class="tweak">
-      <div class="tweak-label">Speed <b id="wpm-val">15</b> WPM</div>
-      <input type="range" id="wpm" min="5" max="40" step="1" value="15" />
-    </div>
-
-    <div class="tweak">
-      <div class="tweak-label">Tone</div>
-      <div class="seg seg-grid" data-tweak="tone">
-        <button class="seg-btn" data-val="sine">Sine</button>
-        <button class="seg-btn" data-val="telegraph">Telegraph</button>
-        <button class="seg-btn" data-val="buzzer">Buzzer</button>
-      </div>
-    </div>
-
-    <div class="tweak">
-      <div class="tweak-label">Theme</div>
-      <div class="seg seg-grid" data-tweak="theme">
-        <button class="seg-btn" data-val="dark">Dark</button>
-        <button class="seg-btn" data-val="light">Light</button>
-      </div>
-    </div>
-
-    <div class="tweak">
-      <button class="resetbtn" data-action="reset-defaults">↺ Reset to defaults</button>
-    </div>
-
-    <p class="tweak-help footer-help">Settings persist in your browser.</p>
-  </div>
-</aside>
-
-<div class="scrim" id="scrim" hidden></div>
-
-<script src="script.js" defer></script>
-</body>
+    <script src="script.js" defer></script>
+  </body>
 </html>
