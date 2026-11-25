@@ -18,9 +18,11 @@ Tap, hold, type, or click to compose a message, then play it back as authentic C
 
 Under the hood, it is plain HTML, CSS and JavaScript, with no framework. The CW tones are synthesized in your browser with the Web Audio API, and there is no server: everything runs in the page.
 
-## License
+## License and credits
 
 The code is released under the [KFA Source-Available License 1.0](LICENSE). It is **source-available, not open source**: you can read it, fork it and run it privately, but deploying it, modifying it and commercial use need written permission.
+
+Third-party software, data and media are credited in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ---
 
