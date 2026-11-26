@@ -196,6 +196,25 @@
         transform: translateY(1px);
       }
 
+      .legal {
+        margin: 22px 0 0;
+      }
+      .legal button {
+        padding: 0;
+        border: 0;
+        background: none;
+        font: 500 10px/1 var(--f-mono);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+      }
+      .legal button:hover {
+        color: var(--ink-dim);
+      }
+
       @keyframes pulse {
         0%,
         100% {
@@ -218,7 +237,11 @@
         }
       }
     </style>
-    <script async src="/morcypher/analytics.js"></script>
+    <script>
+      window.CONSENT_PRIVACY_HREF = '/morcypher/#privacy';
+    </script>
+    <script src="/morcypher/measurement-id.js"></script>
+    <script src="/morcypher/consent.js" defer></script>
   </head>
   <body>
     <main class="panel">
@@ -249,6 +272,7 @@
       <h1>404</h1>
       <div class="sub">message not found on this frequency</div>
       <a class="home" href="/morcypher/">⌁ RETURN TO KEY</a>
+      <p class="legal"><button type="button" data-consent-open>Cookie settings</button></p>
     </main>
   </body>
 </html>

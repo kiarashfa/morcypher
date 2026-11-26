@@ -58,7 +58,6 @@
     <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png" />
     <link rel="manifest" href="favicon/site.webmanifest" />
     <link rel="stylesheet" href="style.css" />
-    <script async src="/morcypher/analytics.js"></script>
   </head>
   <body data-theme="dark" data-finish="matte" data-font="mono" data-glow="amber">
     <!-- ============== SHARED-LINK BANNER ============== -->
@@ -744,6 +743,33 @@
             </a>
           </div>
         </section>
+
+        <section class="help-section" id="privacy">
+          <h3><span class="hs-num">§</span> Privacy</h3>
+          <p class="help-lead" style="margin: 0">
+            MorCypher has no server and no accounts. The messages you type stay in this browser
+            unless you choose to share them through a link.
+          </p>
+          <p class="help-lead" style="margin: 0">
+            <b>Analytics.</b> If you accept analytics in the cookie bar, Google Analytics counts
+            visits to this site: the page, which part of the world you visit from and your browser
+            type. It never receives the messages you type, and if you decline it is not loaded at
+            all. One answer covers every project on kiarashfa.github.io. You can change it at any
+            time:
+            <button type="button" class="about-link" data-consent-open>Cookie settings</button>.
+          </p>
+          <p class="help-lead" style="margin: 0">
+            Questions about privacy? Open an issue on
+            <a
+              class="about-link"
+              href="https://github.com/kiarashfa/morcypher/issues"
+              target="_blank"
+              rel="noopener"
+              >GitHub</a
+            >
+            or write to kiarashfa@gmail.com.
+          </p>
+        </section>
       </div>
     </aside>
 
@@ -863,6 +889,8 @@
 
     <div class="scrim" id="scrim" hidden></div>
 
+    <script src="measurement-id.js"></script>
+    <script src="consent.js" defer></script>
     <script src="script.js" defer></script>
   </body>
 </html>

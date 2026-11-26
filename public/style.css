@@ -397,6 +397,10 @@ kbd {
   justify-content: center;
   padding: 30px 16px 60px;
 }
+/* Leave room to scroll the whole device past the cookie bar while it is showing. */
+body:has(.consent:not([hidden])) .stage {
+  padding-bottom: 180px;
+}
 .device {
   width: min(100%, 540px);
   position: relative;
@@ -2230,6 +2234,14 @@ input[type='range']::-moz-range-thumb {
 }
 .about-link:hover {
   border-bottom-color: var(--glow);
+}
+button.about-link {
+  padding: 0;
+  border-width: 0 0 1px;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
 }
 
 /* support buttons — key-cap styled links (about drawer) */

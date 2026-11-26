@@ -1333,6 +1333,18 @@ document
 document
   .querySelectorAll('[data-action="toggle-about"]')
   .forEach((b) => b.addEventListener('click', () => toggleDrawer('about-drawer')));
+// #privacy has no page of its own: it opens the About drawer at the Privacy section.
+function showPrivacy() {
+  openDrawer('about-drawer');
+  document.getElementById('privacy').scrollIntoView({ block: 'start' });
+}
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#privacy') showPrivacy();
+});
+document.addEventListener('click', (e) => {
+  if (e.target.closest('a[href="#privacy"]')) showPrivacy();
+});
+if (location.hash === '#privacy') showPrivacy();
 scrim.addEventListener('click', () => {
   document.querySelectorAll('.drawer').forEach((d) => (d.hidden = true));
   scrim.hidden = true;
