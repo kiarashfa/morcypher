@@ -2,26 +2,35 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>404 — MorCypher</title>
+    <title>Not found · MorCypher</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#0a0c10" />
-    <meta name="description" content="404 — no message found at this address." />
+    <meta
+      name="description"
+      content="There is no page at this address. No message found on this frequency."
+    />
 
     <!-- Open Graph / Twitter -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://kiarashfa.github.io/morcypher/" />
     <meta property="og:site_name" content="MorCypher" />
-    <meta property="og:title" content="404 — MorCypher" />
-    <meta property="og:description" content="404 — no message found at this address." />
+    <meta property="og:title" content="Not found · MorCypher" />
+    <meta
+      property="og:description"
+      content="There is no page at this address. No message found on this frequency."
+    />
     <meta property="og:image" content="https://kiarashfa.github.io/morcypher/og-image.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="640" />
     <meta property="og:image:alt" content="MorCypher — a virtual Morse code device." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="404 — MorCypher" />
-    <meta name="twitter:description" content="404 — no message found at this address." />
+    <meta name="twitter:title" content="Not found · MorCypher" />
+    <meta
+      name="twitter:description"
+      content="There is no page at this address. No message found on this frequency."
+    />
     <meta name="twitter:image" content="https://kiarashfa.github.io/morcypher/og-image.jpg" />
 
     <link rel="icon" href="/morcypher/favicon.ico" sizes="32x32" />
@@ -74,14 +83,14 @@
         -webkit-font-smoothing: antialiased;
       }
 
-      .panel {
+      .nf {
         position: relative;
         text-align: center;
         width: min(100%, 460px);
         padding: 56px 28px 44px;
       }
 
-      .status-strip {
+      .nf-status {
         display: inline-flex;
         align-items: center;
         gap: 10px;
@@ -97,7 +106,7 @@
         left: 50%;
         transform: translateX(-50%);
       }
-      .led-pill {
+      .nf-led-pill {
         width: 9px;
         height: 9px;
         border-radius: 50%;
@@ -113,7 +122,7 @@
         width: 250px;
         height: auto;
       }
-      .br {
+      .nf-br {
         stroke: var(--inkline);
         stroke-width: 2.4;
         stroke-linecap: round;
@@ -121,38 +130,38 @@
         fill: none;
         opacity: 0.8;
       }
-      .br.lit {
+      .nf-br.nf-lit {
         stroke: var(--glow);
         stroke-width: 3;
         filter: drop-shadow(0 0 5px var(--glow));
       }
-      .br.dead {
+      .nf-br.nf-dead {
         stroke: var(--dead);
         opacity: 0.4;
         stroke-dasharray: 4 5;
       }
-      .led {
+      .nf-led {
         fill: var(--led-off);
         stroke: var(--led-off-edge);
         stroke-width: 1.5;
       }
-      .led.on {
+      .nf-led.nf-on {
         fill: var(--glow);
         stroke: color-mix(in oklab, var(--glow) 60%, white 30%);
         filter: drop-shadow(0 0 7px var(--glow));
       }
-      .led.dead {
+      .nf-led.nf-dead {
         fill: #1a0e0c;
         stroke: #5a2a26;
         stroke-dasharray: 3 4;
       }
-      .glyph {
+      .nf-glyph {
         font: 700 15px/1 var(--f-mono);
         text-anchor: middle;
         dominant-baseline: central;
         fill: #14110a;
       }
-      .glyph.dead {
+      .nf-glyph.nf-dead {
         fill: var(--dead);
         font-weight: 400;
         font-size: 20px;
@@ -165,14 +174,14 @@
         color: var(--glow);
         text-shadow: 0 0 30px color-mix(in oklab, var(--glow) 55%, transparent);
       }
-      .sub {
+      .nf-sub {
         font: 500 11px/1.6 var(--f-mono);
         letter-spacing: 0.24em;
         color: var(--ink-faint);
         text-transform: uppercase;
         margin: 8px 0 24px;
       }
-      .home {
+      .nf-home {
         display: inline-flex;
         align-items: center;
         gap: 8px;
@@ -189,17 +198,17 @@
           filter 0.15s,
           transform 0.08s;
       }
-      .home:hover {
+      .nf-home:hover {
         filter: brightness(1.08);
       }
-      .home:active {
+      .nf-home:active {
         transform: translateY(1px);
       }
 
-      .legal {
+      .nf-legal {
         margin: 22px 0 0;
       }
-      .legal button {
+      .nf-legal button {
         padding: 0;
         border: 0;
         background: none;
@@ -211,7 +220,7 @@
         text-underline-offset: 3px;
         cursor: pointer;
       }
-      .legal button:hover {
+      .nf-legal button:hover {
         color: var(--ink-dim);
       }
 
@@ -226,7 +235,7 @@
       }
 
       @media (max-width: 420px) {
-        .panel {
+        .nf {
           padding-top: 48px;
         }
         h1 {
@@ -236,43 +245,60 @@
           width: 220px;
         }
       }
+
+      @media (prefers-reduced-motion: reduce) {
+        .nf,
+        .nf * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
     </style>
+  </head>
+  <body>
+    <main class="nf">
+      <div class="nf-status"><span class="nf-led-pill"></span> NO SIGNAL · 404</div>
+
+      <svg
+        class="nf-art"
+        viewBox="0 0 210 130"
+        role="img"
+        aria-label="A Morse decoder tree whose path dead-ends"
+      >
+        <!-- L-shaped (right-angle) connectors, PCB style -->
+        <path class="nf-br nf-lit" d="M105 16 L105 40 L66 40 L66 62" />
+        <path class="nf-br nf-lit" d="M66 62 L66 86 L40 86 L40 106" />
+        <path class="nf-br nf-dead" d="M105 16 L105 40 L150 40 L150 62" />
+        <path class="nf-br nf-dead" d="M150 62 L150 86 L176 86 L176 106" />
+
+        <!-- root (dot) -->
+        <circle class="nf-led nf-on" cx="105" cy="16" r="12" />
+        <text class="nf-glyph" x="105" y="16">·</text>
+        <!-- lit path -->
+        <circle class="nf-led nf-on" cx="66" cy="62" r="12" />
+        <text class="nf-glyph" x="66" y="62">E</text>
+        <circle class="nf-led nf-on" cx="40" cy="106" r="12" />
+        <text class="nf-glyph" x="40" y="106">I</text>
+        <!-- dead path -->
+        <rect class="nf-led nf-dead" x="138" y="50" width="24" height="24" rx="5" />
+        <text class="nf-glyph nf-dead" x="150" y="63">T</text>
+        <rect class="nf-led nf-dead" x="164" y="94" width="24" height="24" rx="5" />
+        <text class="nf-glyph nf-dead" x="176" y="107">?</text>
+      </svg>
+
+      <div class="nf-text">
+        <h1>404</h1>
+        <div class="nf-sub">message not found on this frequency</div>
+        <a class="nf-home" href="/morcypher/">⌁ RETURN TO KEY</a>
+        <p class="nf-legal"><button type="button" data-consent-open>Cookie settings</button></p>
+      </div>
+    </main>
+
+    <!-- Cookie bar: Google Analytics loads only after the visitor accepts -->
+    <script src="/morcypher/measurement-id.js"></script>
     <script>
       window.CONSENT_PRIVACY_HREF = '/morcypher/#privacy';
     </script>
-    <script src="/morcypher/measurement-id.js"></script>
-    <script src="/morcypher/consent.js" defer></script>
-  </head>
-  <body>
-    <main class="panel">
-      <div class="status-strip"><span class="led-pill"></span> NO SIGNAL · 404</div>
-
-      <svg viewBox="0 0 210 130" role="img" aria-label="A Morse decoder tree whose path dead-ends">
-        <!-- L-shaped (right-angle) connectors, PCB style -->
-        <path class="br lit" d="M105 16 L105 40 L66 40 L66 62" />
-        <path class="br lit" d="M66 62 L66 86 L40 86 L40 106" />
-        <path class="br dead" d="M105 16 L105 40 L150 40 L150 62" />
-        <path class="br dead" d="M150 62 L150 86 L176 86 L176 106" />
-
-        <!-- root (dot) -->
-        <circle class="led on" cx="105" cy="16" r="12" />
-        <text class="glyph" x="105" y="16">·</text>
-        <!-- lit path -->
-        <circle class="led on" cx="66" cy="62" r="12" />
-        <text class="glyph" x="66" y="62">E</text>
-        <circle class="led on" cx="40" cy="106" r="12" />
-        <text class="glyph" x="40" y="106">I</text>
-        <!-- dead path -->
-        <rect class="led dead" x="138" y="50" width="24" height="24" rx="5" />
-        <text class="glyph dead" x="150" y="63">T</text>
-        <rect class="led dead" x="164" y="94" width="24" height="24" rx="5" />
-        <text class="glyph dead" x="176" y="107">?</text>
-      </svg>
-
-      <h1>404</h1>
-      <div class="sub">message not found on this frequency</div>
-      <a class="home" href="/morcypher/">⌁ RETURN TO KEY</a>
-      <p class="legal"><button type="button" data-consent-open>Cookie settings</button></p>
-    </main>
+    <script src="/morcypher/consent.js"></script>
   </body>
 </html>
