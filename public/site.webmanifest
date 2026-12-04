@@ -1,7 +1,7 @@
 {
   "name": "MorCypher",
   "short_name": "MorCypher",
-  "description": "A virtual Morse code device: tap, type or click to send Morse, with audio and a live tree decoder.",
+  "description": "A virtual Morse code device: tap, type or click to send Morse with live tree decoder.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
