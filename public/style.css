@@ -88,7 +88,7 @@
   /* ink */
   --ink: #e7ecf3;
   --ink-dim: #98a3b5;
-  --ink-faint: #5b6677;
+  --ink-faint: #7a8391;
 
   /* on-led ink (text inside lit LEDs, always dark for contrast) */
   --on-led-ink: #14110a;
